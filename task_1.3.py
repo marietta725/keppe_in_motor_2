@@ -118,7 +118,7 @@ def main() -> None:
         axis.set_ylabel("y")
         fig.colorbar(image, ax=axis, label="Clusters visiting cell")
 
-    plt.show()
+    fig.savefig("task_1.3_heatmaps.png", dpi=300, bbox_inches="tight")
 
     fig, axis = plt.subplots(figsize=(7, 5), constrained_layout=True)
     for mode in START_MODES:
@@ -137,6 +137,7 @@ def main() -> None:
     axis.set_ylabel("Mass m(r)")
     axis.set_title("Radial mass and fitted fractal dimensions")
     axis.legend()
+    fig.savefig("task_1.3_radial_mass_fit.png", dpi=300, bbox_inches="tight")
     plt.show()
 
 

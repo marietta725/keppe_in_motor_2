@@ -30,8 +30,10 @@ def main() -> None:
     plt.xlabel("x")
     plt.ylabel("y")
     plt.tight_layout()
+    plt.savefig("task_1.1_cluster.png", dpi=300, bbox_inches="tight")
     plt.show()
 
 
 if __name__ == "__main__":
     main()
+

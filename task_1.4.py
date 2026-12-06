@@ -15,12 +15,12 @@ import numpy as np
 from dla_core import FrameCallback, StartMode, simulate_dla
 
 
-L = 50
-N_WALKERS = 500
-ANIMATED_WALKERS = 10
+L = 100
+N_WALKERS = 1000
+ANIMATED_WALKERS = 20
 RANDOM_SEED = 42
-FRAME_STRIDE = 15
-MAX_FRAMES_PER_WALKER = 20
+FRAME_STRIDE = 10
+MAX_FRAMES_PER_WALKER = 50
 FPS = 40
 
 
