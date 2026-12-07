@@ -1,7 +1,7 @@
 Group report 
 
 # DLA
-we create a 200 x 200 grid containing a seed particle in the middle. we then create a mask of the grid in which each position adjacent to an occupied position is marked as "True". The walker is then initiated and runs until it reaches one of these positions adjacent to the existing cluster. at this point, the walk is stopped and both the cluster and the mask are updated.
+we create a 201 x 201 grid containing a seed particle in the middle. we then create a mask of the grid in which each position adjacent to an occupied position is marked as "True". The walker is then initiated and runs until it reaches one of these positions adjacent to the existing cluster. at this point, the walk is stopped and both the cluster and the mask are updated.
 -->Limitation: Due to the boundary conditions that were specified, the edges of the grid can be viewed as being adjacent to the opposing edge. this means that if a cluster grows to the edge of the grid, it can continue to grow on the other side of the grid. To avoid this, we make sure to always use a sufficient grid size where the cluster isn^t likely to reach the edge.
 
 The main functions that dictate the random walk and the formation of the grid are located in the file dla_core.py. This file is referenced by the subsequent task-specific files.
@@ -13,7 +13,7 @@ Most of the code used in task 1.1 is found in dla_core.py, as it is just a basic
 
 the result of a run with 1000 walkers, cpu time: 38.575 s 
 ## Task 1.2: 
-Does almost exactly what 1.1 does but instead uses the start mode "circle" which places each new walker on a sphere with r = d+1 (d being the largest distance from the center to an edge of the cluster). To do this, we use the following code:
+Does almost exactly what 1.1 does but instead uses the start mode "circle" which places each new walker on a circle with r = d+1 (d being the largest distance from the center to an edge of the cluster). To do this, we use the following code:
 radius = max_radius + 1.0
             while True:
                 angle = rng.uniform(0.0, 2.0 * np.pi)
@@ -21,7 +21,7 @@ radius = max_radius + 1.0
                 y = int(round(center + radius * np.sin(angle))) % size
                 if not cluster[x, y]:
                     break
-this gives us a random angle for which we then compute the corresponding x and y value for the given d, giving us a random point on the circle. Since we need a discrete grid position, we round the x and y coordinates to the nearest point using "% size".
+this gives us a random angle for which we then compute the corresponding x and y value for the given d, giving us a random point on the circle. Since we need a discrete grid position, we round the x and y coordinates to the nearest point.
 there were no big difficulties here. It should be noted that the cpu time for task 1.2 is drastically lower than that for task 1.1 because each walker is initiated closer to the cluster, reducing the average number of steps it has to take to reach the cluster.
 
 <img src="task_1.2_cluster.png" width="50%">
@@ -50,39 +50,31 @@ This runs the simulations from task 1.1 and 1.2 and crates a gif for each start 
 <img src="task_1.4_random_start.gif" width="45%">
 <img src="task_1.4_circle_start.gif" width="45%">
 
-the two resulting gifs after running the simulation with L = 50, N_WALKERS = 500, ANIMATED_WALKERS = 10, RANDOM_SEED = 42, FRAME_STRIDE = 15, MAX_FRAMES_PER_WALKER = 20, FPS = 40
+the two resulting gifs after running the simulation with L = 100, N_WALKERS = 1000, ANIMATED_WALKERS = 20, RANDOM_SEED = 42, FRAME_STRIDE = 10, MAX_FRAMES_PER_WALKER = 50
 
 How to run:
 The code for each task can be run via the terminal by typing python "task_1.X.py" (with X being the desired subtask). please note that, at the moment, the filename for task 1.1 features a whitespace instead of an underscore. 
-## Layout of the algorithm, functions to be created
 
-Name the most important functions and mention their functionality, i.e., input and output.
+## Task 2.3
+The underlying principles remain the same as in Task 1. We create a new file dla_core_3d.py which serves as the fundamental mechanism of the walker in 3d. We create a 41 x 41 x 41 grid containing a seed particle in the center. we then initiate our walker from a random position on the grid (if StartMode3D == "random"), or on a sphere with radius R+1 (if StartMode3D == "sphere"). Just like in Task 1, we create a mask containing all viable attachment sites, which stop the walker if reached. Just like in the dla_core.py file in 2d, dla_core_3d.py treats the edges of the box as being connected to the opposing side of the box. This means that for sufficiently large N, the cluster may grow beyond the boundary of the grid and continue to grow into the box from the opposing face. 
 
-      def myroutine(var1,var2):
-          # does the following ...
-          return ...
+Running task_2.3.py runs the simulation with both start modes. The following two images were obtained by running task_2.3.py with L = 100 and N = 1000. cpu time was 70.704 s and 38.985 s respectively for random starts and sphere starts. For the sake of reducing cpu time and improving the legibility of the plots, the 3d simulations were tested on significantly smaller grids. 
 
-## How to run the code
+<img src="task_2.3_random_start.png" width="45%">
+<img src="task_2.3_sphere_start.png" width="45%">
+task_2.3_ensemble.py creates the heatmaps for our superimposed clusters. They are presented as gifs which sequentially show the heatmaps for each z-level, moving from the bottom of the 3D grid to the top. The primary difficulty here lie in finding a way to make the superimposed clusters visible and easily legible. for the sake of simplicity and ease of comparison, the gif format described above was selected.
 
-Mention, how to run the code. Mention the parameters, in case your code has command line arguments. 
+<img src="task_2.3_random_heatmap_z_slices.gif" width = "45%">
+<img src="task_2.3_sphere_heatmap_z_slices.gif" width = "45%">
+the respective heatmaps for start mode "random" and "sphere" respectively, plotted from the parameters L = 100, N = 2000, M = 30, BOOTSTRAP_SAMPLES = 300, with cpu time 3086.59 s and 1705.63 s for random starts and sphere starts respectively.
 
-      python3 mycode.py
-      python3 mycode,py arg1 arg2 
+Additionally, the radial masses were plotted and D_f was computed (random starts: Df = 2.179 ± 0.010 (bootstrap SD), CPU time = 3086.59 s, sphere starts: Df = 2.171 ± 0.010 (bootstrap SD), CPU time = 1705.63 s). The obtained values for Df were significantly lower than the expected literary value of roughly 2.5, which is most likely due to the fairly low parameters for N and M. To gain full confiedence regarding the correctness of our code, simulations with larger parameters would have to be run, which would in turn lead to extremely high cpu times.
 
-where arg1 and arg2 are ...
+<img src="task_2.3_radial_mass_fit.png" width="50%">
 
-## Resulting files
+Finally, Task 2.3_animation.py creates gifs analogous to task_1.4.py but in 3d.
 
-Mention any resulting files and their format and meaning. 
+<img src="task_2.3_random_start.gif" width="45%">
+<img src="task_2.3_sphere_start.gif" width="45%">
 
-## Successful tests
-
-Summarize, which tests have been successfully passed to test your code. 
-
-## Problems
-
-Keep track of problems and yet unanswered questions so that all group members know where to focus next. 
-
-## Results (speed tests etc.)
-
-The beautiful part, where you report results, tables, files, or figures, after your code was able to run. 
+The code for task 2.3 was tested similarly to that for task 1, with visual inspections of different simulation products being the primary method of investigation. It can therefore not be guaranteed that the code holds up under extreme or unusual variables, though some error messages have been embedded in the code. Ultimately, the Code was once again handed over to Claude Sonnett 5.5 for a final inspection.
